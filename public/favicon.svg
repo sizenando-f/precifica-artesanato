@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Fundo Roxo Arredondado (Estilo App Mobile) -->
+  <rect width="512" height="512" rx="120" fill="#9333ea"/>
+  
+  <!-- Sombra suave para dar profundidade (Flat 2.0) -->
+  <path d="M256 120L392 256L256 392L120 256Z" fill="black" opacity="0.1" transform="translate(20, 20)"/>
+
+  <!-- Ícone Central: Fusão de Etiqueta + Arte -->
+  <g transform="translate(106, 106) scale(0.6)" fill="white">
+    <!-- Formato da Etiqueta de Preço -->
+    <path d="M240.1 468.6c-13.3 13.3-34.9 13.3-48.1 0L48.1 324.7c-13.3-13.3-13.3-34.9 0-48.1l150.8-150.8c7.3-7.3 18.7-10.1 28.8-7.2l128 36.6c15.1 4.3 26.9 16.1 31.2 31.2l36.6 128c2.9 10.1 .1 21.5-7.2 28.8L240.1 468.6zM342.5 224a32 32 0 1 0 0-64 32 32 0 1 0 0 64z"/>
+    
+    <!-- Pincel sobreposto artisticamente (vazado) -->
+    <path fill="#9333ea" d="M352 128c0 0-26.8-14.9-55.6-2.8c-27.1 11.4-54.3 50.5-74.7 85.8c-10.5 18.2-4.7 41.5 13.4 51.9c12.2 7 27.4 5.3 37.8-3.6c22.3-19.1 69.8-55.1 79.1-131.3z"/>
+  </g>
+</svg>

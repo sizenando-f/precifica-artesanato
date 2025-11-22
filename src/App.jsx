@@ -11,14 +11,17 @@ import {
   Hammer,
   Palette,
   ArrowRight,
+  HelpCircle,
+  X,
+  CheckCircle2,
 } from "lucide-react";
 
-// Configurações padrão iniciais
+// Configurações já calibradas para a realidade dela
 const DEFAULT_SETTINGS = {
-  basicRate: 25, // Nível 1: Básico/Repetitivo
-  technicalRate: 35, // Nível 2: Técnico/Customizado
-  artisticRate: 50, // Nível 3: Artístico/Exclusivo
-  profitMargin: 20, // Margem de lucro (%)
+  basicRate: 18, // R$ 18,00 - Consertos simples, peças rápidas
+  technicalRate: 25, // R$ 25,00 - Roupas sob medida, peças padrão
+  artisticRate: 35, // R$ 35,00 - Esculturas, criações únicas
+  profitMargin: 20, // 20% de margem de lucro
 };
 
 const App = () => {
@@ -27,12 +30,15 @@ const App = () => {
   const [materialCost, setMaterialCost] = useState("");
   const [hours, setHours] = useState("");
   const [minutes, setMinutes] = useState("");
-  const [complexity, setComplexity] = useState("technical"); // basic, technical, artistic
+  const [complexity, setComplexity] = useState("technical");
+
+  // Estado para controlar qual dica está aberta (null = nenhuma)
+  const [activeHelp, setActiveHelp] = useState(null);
 
   // Estados do App
-  const [view, setView] = useState("calculator"); // calculator, settings, history
+  const [view, setView] = useState("calculator");
 
-  // Inicialização Lazy (Preguiçosa) do Estado sem useEffect
+  // Inicialização Lazy do Estado
   const [settings, setSettings] = useState(() => {
     try {
       const saved = localStorage.getItem("precifica_settings");
@@ -53,13 +59,11 @@ const App = () => {
 
   const [result, setResult] = useState(null);
 
-  // Salvar configurações quando alteradas
   const saveSettings = (newSettings) => {
     setSettings(newSettings);
     localStorage.setItem("precifica_settings", JSON.stringify(newSettings));
   };
 
-  // Função de Cálculo
   const calculatePrice = () => {
     const cost = parseFloat(materialCost.replace(",", ".")) || 0;
     const h = parseInt(hours) || 0;
@@ -100,13 +104,11 @@ const App = () => {
 
     setResult(newResult);
 
-    // Adicionar ao histórico
-    const newHistory = [newResult, ...history].slice(0, 50); // Manter apenas os últimos 50
+    const newHistory = [newResult, ...history].slice(0, 50);
     setHistory(newHistory);
     localStorage.setItem("precifica_history", JSON.stringify(newHistory));
   };
 
-  // Função para gerar texto de WhatsApp
   const copyToClipboard = (item) => {
     const text =
       `Aqui está o orçamento para *${item.productName}*:\n\n` +
@@ -124,36 +126,65 @@ const App = () => {
       document.body.removeChild(textArea);
       alert("Orçamento copiado! Pode colar no WhatsApp.");
     } catch {
-      alert(
-        "Não foi possível copiar automaticamente. Tente selecionar e copiar manualmente."
-      );
+      alert("Não foi possível copiar automaticamente.");
     }
   };
 
+  // Dados das etiquetas e DICAS EXPLICATIVAS
   const complexityLabels = {
     basic: {
       label: "Básico",
       desc: "Repetitivo, simples",
       icon: <Hammer size={20} />,
       color: "bg-green-100 border-green-500 text-green-700",
+      helpTitle: "Trabalho Básico e Rápido",
+      helpText: "Use para coisas que você faz rápido ou são muito simples.",
+      examples: [
+        "Barra de calça simples",
+        "Pregar botões",
+        "Remendos rápidos",
+        "Artesanato simples em série",
+        "Pintura lisa sem desenho",
+      ],
     },
     technical: {
       label: "Técnico",
       desc: "Requer atenção/ajuste",
       icon: <Settings size={20} />,
       color: "bg-blue-100 border-blue-500 text-blue-700",
+      helpTitle: "Trabalho Técnico",
+      helpText:
+        "Use para peças que exigem molde, medidas exatas ou acabamento fino.",
+      examples: [
+        "Roupas sob medida (vestidos, camisas)",
+        "Ajustes difíceis em roupas",
+        "Crochê elaborado",
+        "Lembrancinhas personalizadas",
+        "Peças de argila com molde",
+      ],
     },
     artistic: {
       label: "Artístico",
       desc: "Criação única, exclusivo",
       icon: <Palette size={20} />,
       color: "bg-purple-100 border-purple-500 text-purple-700",
+      helpTitle: "Trabalho Artístico e Exclusivo",
+      helpText:
+        "Use quando você CRIA do zero. Peças únicas que ninguém mais faz.",
+      examples: [
+        "Esculturas detalhadas (como a do Burrinho)",
+        "Pinturas em tela",
+        "Restaurações complexas",
+        "Peças sem molde (modelagem livre)",
+      ],
     },
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-800 font-sans selection:bg-purple-200">
-      {/* Header */}
+    <div
+      className="min-h-screen bg-slate-50 text-slate-800 font-sans selection:bg-purple-200 notranslate"
+      translate="no"
+    >
       <header className="bg-white shadow-sm p-4 sticky top-0 z-10 flex justify-between items-center">
         <div className="flex items-center gap-2">
           <div className="bg-purple-600 p-2 rounded-lg text-white">
@@ -186,10 +217,8 @@ const App = () => {
       </header>
 
       <main className="max-w-md mx-auto p-4 pb-24">
-        {/* VIEW: CALCULATOR */}
         {view === "calculator" && (
           <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-            {/* Nome do Produto */}
             <div className="space-y-2">
               <label className="text-sm font-semibold text-slate-600">
                 O que você está fazendo?
@@ -203,7 +232,6 @@ const App = () => {
               />
             </div>
 
-            {/* Cards de Inputs Numéricos */}
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <label className="text-sm font-semibold text-slate-600 flex items-center gap-1">
@@ -244,45 +272,97 @@ const App = () => {
               </div>
             </div>
 
-            {/* Seletor de Complexidade */}
             <div className="space-y-3">
               <label className="text-sm font-semibold text-slate-600">
-                Nível de Trabalho
+                Nível de Trabalho{" "}
+                <span className="text-xs font-normal text-slate-400">
+                  (Clique na ? para ajuda)
+                </span>
               </label>
               <div className="grid gap-3">
                 {["basic", "technical", "artistic"].map((level) => (
-                  <button
-                    key={level}
-                    onClick={() => setComplexity(level)}
-                    className={`p-4 rounded-xl border-2 flex items-center gap-4 text-left transition-all relative overflow-hidden
-                      ${
-                        complexity === level
-                          ? complexityLabels[level].color
-                          : "border-slate-100 bg-white hover:bg-slate-50 text-slate-500"
-                      }
-                    `}
-                  >
-                    <div
-                      className={`p-2 rounded-full ${
-                        complexity === level ? "bg-white/30" : "bg-slate-100"
-                      }`}
+                  <div key={level} className="relative group">
+                    <button
+                      onClick={() => setComplexity(level)}
+                      className={`w-full p-4 rounded-xl border-2 flex items-center gap-4 text-left transition-all relative overflow-hidden pr-12
+                        ${
+                          complexity === level
+                            ? complexityLabels[level].color
+                            : "border-slate-100 bg-white hover:bg-slate-50 text-slate-500"
+                        }
+                      `}
                     >
-                      {complexityLabels[level].icon}
-                    </div>
-                    <div>
-                      <div className="font-bold">
-                        {complexityLabels[level].label}
+                      <div
+                        className={`p-2 rounded-full ${
+                          complexity === level ? "bg-white/30" : "bg-slate-100"
+                        }`}
+                      >
+                        {complexityLabels[level].icon}
                       </div>
-                      <div className="text-xs opacity-80">
-                        {complexityLabels[level].desc}
+                      <div>
+                        <div className="font-bold">
+                          {complexityLabels[level].label}
+                        </div>
+                        <div className="text-xs opacity-80">
+                          {complexityLabels[level].desc}
+                        </div>
                       </div>
-                    </div>
-                    {complexity === level && (
-                      <div className="absolute right-4 text-current opacity-20">
-                        <Coins size={40} />
+                    </button>
+
+                    {/* Botão de DICA/AJUDA */}
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setActiveHelp(activeHelp === level ? null : level);
+                      }}
+                      className={`absolute right-3 top-1/2 -translate-y-1/2 p-2 rounded-full transition-colors z-10 
+                            ${
+                              activeHelp === level
+                                ? "bg-slate-200 text-slate-800"
+                                : "text-slate-400 hover:bg-slate-100 hover:text-purple-600"
+                            }
+                        `}
+                    >
+                      {activeHelp === level ? (
+                        <X size={20} />
+                      ) : (
+                        <HelpCircle size={22} />
+                      )}
+                    </button>
+
+                    {/* Conteúdo da Dica Expandido */}
+                    {activeHelp === level && (
+                      <div className="mt-2 p-4 bg-slate-50 border border-slate-200 rounded-xl text-sm animate-in slide-in-from-top-2">
+                        <h4 className="font-bold text-slate-800 flex items-center gap-2 mb-2">
+                          <Info size={16} className="text-purple-600" />
+                          {complexityLabels[level].helpTitle}
+                        </h4>
+                        <p className="text-slate-600 mb-3">
+                          {complexityLabels[level].helpText}
+                        </p>
+
+                        <div className="bg-white p-3 rounded-lg border border-slate-100">
+                          <span className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1 block">
+                            Exemplos:
+                          </span>
+                          <ul className="space-y-1">
+                            {complexityLabels[level].examples.map((ex, idx) => (
+                              <li
+                                key={idx}
+                                className="flex items-start gap-2 text-slate-600 text-xs"
+                              >
+                                <CheckCircle2
+                                  size={12}
+                                  className="text-green-500 shrink-0 mt-0.5"
+                                />
+                                {ex}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
                       </div>
                     )}
-                  </button>
+                  </div>
                 ))}
               </div>
             </div>
@@ -294,7 +374,6 @@ const App = () => {
               Calcular Preço Justo
             </button>
 
-            {/* Resultado */}
             {result && (
               <div className="mt-6 bg-white rounded-2xl border border-purple-100 shadow-xl overflow-hidden animate-in zoom-in-95 duration-300">
                 <div className="bg-purple-600 p-4 text-white text-center">
@@ -344,7 +423,6 @@ const App = () => {
           </div>
         )}
 
-        {/* VIEW: SETTINGS */}
         {view === "settings" && (
           <div className="space-y-6 animate-in fade-in slide-in-from-right-8 duration-300">
             <div className="flex items-center gap-2 mb-4">
@@ -447,16 +525,12 @@ const App = () => {
                     />
                     <span className="text-slate-400">%</span>
                   </div>
-                  <p className="text-xs text-slate-500 mt-1">
-                    Dinheiro para reinvestir na empresa (agulhas, forno, luz).
-                  </p>
                 </div>
               </div>
             </div>
           </div>
         )}
 
-        {/* VIEW: HISTORY */}
         {view === "history" && (
           <div className="space-y-6 animate-in fade-in slide-in-from-right-8 duration-300">
             <div className="flex items-center justify-between mb-4">

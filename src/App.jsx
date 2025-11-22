@@ -109,11 +109,11 @@ const App = () => {
   // Função para gerar texto de WhatsApp
   const copyToClipboard = (item) => {
     const text =
-      `Olá! Aqui está o orçamento para *${item.productName}*:\n\n` +
-      `🧩 Custo Material: R$ ${item.cost.toFixed(2)}\n` +
-      `⏳ Tempo de Produção: ${item.totalTime}\n` +
-      `🎨 Técnica: ${complexityLabels[item.complexity].label}\n` +
-      `\n💰 *Valor Final: R$ ${item.finalPrice.toFixed(2)}*`;
+      `Aqui está o orçamento para *${item.productName}*:\n\n` +
+      `- Custo Material: R$ ${item.cost.toFixed(2)}\n` +
+      `- Tempo de Produção: ${item.totalTime}\n` +
+      `- Técnica: ${complexityLabels[item.complexity].label}\n` +
+      `\n*- Valor Final: R$ ${item.finalPrice.toFixed(2)}*`;
 
     try {
       const textArea = document.createElement("textarea");
